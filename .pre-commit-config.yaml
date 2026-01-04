@@ -1,0 +1,26 @@
+repos:
+- repo: https://github.com/astral-sh/ruff-pre-commit
+  rev: v0.14.10
+  hooks:
+    - id: ruff-check
+      args: [--fix]
+    - id: ruff-format
+
+- repo: https://github.com/allganize/ty-pre-commit
+  rev: v0.0.8
+  hooks:
+    - id: ty-check
+      args: [--verbose, --output-format=full]
+      additional_dependencies:
+        - fastapi>=0.128.0
+        - uvicorn[standard]>=0.40.0
+        - google-cloud-logging>=3.12.0
+        - opentelemetry-api>=1.29.0
+        - opentelemetry-sdk>=1.29.0
+        - opentelemetry-exporter-gcp-trace>=1.8.0
+        - opentelemetry-instrumentation-fastapi>=0.50b0
+        - opentelemetry-instrumentation-logging>=0.50b0
+        - python-json-logger>=3.2.1
+        - pydantic>=2.12.5
+        - pydantic-settings>=2.12.0
+        - google-cloud-trace>=1.17.0

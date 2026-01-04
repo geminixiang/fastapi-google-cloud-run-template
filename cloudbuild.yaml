@@ -1,0 +1,52 @@
+timeout: "600s"
+steps:
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    entrypoint: bash
+    args:
+    - -c
+    - |
+      docker buildx build \
+      --build-arg VERSION=$TAG_NAME \
+      --tag=$_ARTIFACT_REGISTRY/$PROJECT_ID/$_REPOSITORY/$_SERVICE_NAME:$BUILD_ID \
+      --tag=$_ARTIFACT_REGISTRY/$PROJECT_ID/$_REPOSITORY/$_SERVICE_NAME:latest \
+      --push \
+      .
+
+  - id: deploy-cloud-run
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: bash
+    args:
+    - -c
+    - |
+      gcloud run deploy $_SERVICE_NAME \
+      --image=$_ARTIFACT_REGISTRY/$PROJECT_ID/$_REPOSITORY/$_SERVICE_NAME:$BUILD_ID \
+      --region=$_REGION \
+      --platform=managed \
+      --allow-unauthenticated \
+      --set-env-vars=ENV=$_ENV,GCP_PROJECT_ID=$PROJECT_ID,OTEL_SERVICE_NAME=$_SERVICE_NAME \
+      --service-account=$_SERVICE_NAME@$PROJECT_ID.iam.gserviceaccount.com \
+      --memory=$_MEMORY \
+      --cpu=$_CPU \
+      --max-instances=$_MAX_INSTANCES \
+      --min-instances=$_MIN_INSTANCES \
+      --concurrency=$_CONCURRENCY \
+      --timeout=$_TIMEOUT
+
+# Substitutions must be provided by the trigger or the build command.
+# We remove default values to enforce the "single source of truth" (.env via scripts/deploy.sh).
+substitutions:
+  _ARTIFACT_REGISTRY: ""
+  _REPOSITORY: ""
+  _SERVICE_NAME: ""
+  _REGION: ""
+  _ENV: ""
+  _MEMORY: ""
+  _CPU: ""
+  _MAX_INSTANCES: ""
+  _MIN_INSTANCES: ""
+  _CONCURRENCY: ""
+  _TIMEOUT: ""
+
+options:
+  logging: CLOUD_LOGGING_ONLY
