@@ -1,23 +1,23 @@
 import logging
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-
+from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from uvicorn.config import LOGGING_CONFIG
 
-
 from config import (
-    setup,
     get_uvicorn_log_config,
     settings,
+    setup,
 )
 from exception import CustomException
 from routers import base, users
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, Any]:
     """Manage application lifecycle."""
     if settings.gcp_monitor:
         setup()
@@ -44,7 +44,9 @@ logger = logging.getLogger(__name__)
 
 
 @app.exception_handler(CustomException)
-async def http_exception_handler(request: Request, exc: CustomException):
+async def http_exception_handler(
+    request: Request, exc: CustomException
+) -> JSONResponse:
     return JSONResponse(str(exc), status_code=422)
 
 
@@ -56,12 +58,10 @@ if __name__ == "__main__":
         host="0.0.0.0",
         port=settings.port,
         # Production tuning for Cloud Run
-        workers=1,  # Cloud Run handles scaling horizontally; 1 worker per container is ideal for 1 vCPU
-        loop="uvloop",  # Use the fastest event loop available
-        http="httptools",  # Use the fastest HTTP parser
-        lifespan="on",  # Ensure startup/shutdown events (like OpenTelemetry setup) run correctly
-        proxy_headers=True,  # Important: Cloud Run sits behind a Load Balancer; this trusts X-Forwarded-* headers
-        forwarded_allow_ips="*",  # Trust all proxies (Cloud Run internal LB IPs vary)
+        workers=1,
+        loop="uvloop",
+        http="httptools",
+        lifespan="on",
         log_config=get_uvicorn_log_config()
         if settings.env == "production"
         else LOGGING_CONFIG,

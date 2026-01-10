@@ -1,11 +1,11 @@
-import pytest
-import os
-from typing import Generator
-from testcontainers.postgres import PostgresContainer
-from sqlalchemy import create_engine, Engine
-from sqlalchemy.orm import sessionmaker, Session
-from fastapi.testclient import TestClient
+from collections.abc import Generator
 from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import Engine, create_engine
+from sqlalchemy.orm import Session, sessionmaker
+from testcontainers.postgres import PostgresContainer
 
 from database import Base, get_db
 from main import app
@@ -34,7 +34,7 @@ def engine(database_url: str) -> Generator[Engine, Any, None]:
     engine.dispose()
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def db_session(engine: Engine) -> Generator[Session, None, None]:
     """Create a new database session for each test."""
     connection = engine.connect()
@@ -49,7 +49,7 @@ def db_session(engine: Engine) -> Generator[Session, None, None]:
     connection.close()
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def client(db_session: Session) -> Generator[TestClient, Any, None]:
     """Create test client with database session override."""
 

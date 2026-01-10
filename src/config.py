@@ -1,12 +1,12 @@
 import logging
 import os
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any
 
-from pydantic_settings import BaseSettings
 import uvicorn
-from pythonjsonlogger import jsonlogger
 from opentelemetry.instrumentation.logging import LoggingInstrumentor
+from pydantic_settings import BaseSettings
+from pythonjsonlogger import jsonlogger
 
 
 class Settings(BaseSettings):
@@ -23,7 +23,7 @@ settings = Settings()
 
 
 class JsonFormatter(jsonlogger.JsonFormatter):
-    def formatTime(self, record: logging.LogRecord, datefmt: Optional[str] = None) -> str:
+    def formatTime(self, record: logging.LogRecord, datefmt: str | None = None) -> str:
         # Format the timestamp as RFC 3339 with microsecond precision
         isoformat = datetime.fromtimestamp(record.created).isoformat()
         return f"{isoformat}Z"
@@ -34,7 +34,7 @@ class JsonFormatter(jsonlogger.JsonFormatter):
         record: logging.LogRecord,
         message_dict: dict[str, Any],
     ) -> None:
-        super(JsonFormatter, self).add_fields(log_data, record, message_dict)
+        super().add_fields(log_data, record, message_dict)
 
         if "logging.googleapis.com/trace" in log_data:
             trace_id = log_data["logging.googleapis.com/trace"]
@@ -49,7 +49,7 @@ def setup_structured_logging() -> None:
 
     log_handler = logging.StreamHandler()
     formatter = JsonFormatter(
-        "%(asctime)s %(levelname)s %(message)s %(otelTraceID)s %(otelSpanID)s %(otelTraceSampled)s",
+        "%(asctime)s %(levelname)s %(message)s %(otelTraceID)s %(otelSpanID)s %(otelTraceSampled)s",  # noqa: E501
         rename_fields={
             "levelname": "severity",
             "asctime": "timestamp",
@@ -68,9 +68,9 @@ def setup_structured_logging() -> None:
 def setup_tracing() -> None:
     """Configure GCP Cloud Trace."""
     from opentelemetry import trace
+    from opentelemetry.exporter.cloud_trace import CloudTraceSpanExporter
     from opentelemetry.sdk.trace import TracerProvider
     from opentelemetry.sdk.trace.export import BatchSpanProcessor
-    from opentelemetry.exporter.cloud_trace import CloudTraceSpanExporter
 
     tracer_provider = TracerProvider()
     trace.set_tracer_provider(tracer_provider)
@@ -84,8 +84,8 @@ def get_uvicorn_log_config() -> dict[str, Any] | str:
     config = uvicorn.config.LOGGING_CONFIG.copy()
 
     json_formatter_config = {
-        "()": "config.JsonFormatter",  # Point to our custom class, assuming 'src' is in pythonpath or we run from src
-        "fmt": "%(asctime)s %(levelname)s %(message)s %(otelTraceID)s %(otelSpanID)s %(otelTraceSampled)s",
+        "()": "config.JsonFormatter",
+        "fmt": "%(asctime)s %(levelname)s %(message)s %(otelTraceID)s %(otelSpanID)s %(otelTraceSampled)s",  # noqa: E501
         "rename_fields": {
             "levelname": "severity",
             "asctime": "timestamp",

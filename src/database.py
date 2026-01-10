@@ -1,7 +1,8 @@
+import os
+
+from pydantic_settings import BaseSettings
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
-from pydantic_settings import BaseSettings
-import os
 
 
 class DatabaseSettings(BaseSettings):

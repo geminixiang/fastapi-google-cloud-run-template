@@ -1,13 +1,12 @@
 import logging
-from typing import List
+
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from database import get_db
 from db_models import User
 from model import UserCreate, UserResponse
-
 
 router = APIRouter(prefix="/users", tags=["users"])
 logger = logging.getLogger(__name__)
@@ -31,7 +30,7 @@ async def create_user(user: UserCreate, db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail="Email already registered")
 
 
-@router.get("/", response_model=List[UserResponse])
+@router.get("/", response_model=list[UserResponse])
 async def list_users(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
     """List all users."""
     logger.info(f"Listing users with skip={skip}, limit={limit}")
