@@ -1,21 +1,9 @@
-import os
-
-from pydantic_settings import BaseSettings
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
+from core.config import settings
 
-class DatabaseSettings(BaseSettings):
-    """Database configuration settings."""
-
-    database_url: str = os.getenv(
-        "DATABASE_URL", "postgresql+psycopg://postgres:postgres@localhost:5432/testdb"
-    )
-
-
-db_settings = DatabaseSettings()
-
-engine = create_engine(db_settings.database_url)
+engine = create_engine(settings.database_url.encoded_string())
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base = declarative_base()
