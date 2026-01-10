@@ -1,11 +1,12 @@
 import logging
-from config import (
+
+from fastapi import APIRouter
+
+from core.config import (
     settings,
 )
-from model import HealthResponse, RootResponse
-from fastapi import APIRouter
-from exception import CustomException
-
+from core.exceptions import CustomException
+from schemas.common import HealthResponse, RootResponse
 
 router = APIRouter(tags=["default"])
 logger = logging.getLogger(__name__)
