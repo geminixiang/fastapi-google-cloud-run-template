@@ -23,7 +23,7 @@ settings = Settings()
 
 
 class JsonFormatter(jsonlogger.JsonFormatter):
-    def formatTime(self, record: logging.LogRecord, datefmt: Optional[str] = None):
+    def formatTime(self, record: logging.LogRecord, datefmt: Optional[str] = None) -> str:
         # Format the timestamp as RFC 3339 with microsecond precision
         isoformat = datetime.fromtimestamp(record.created).isoformat()
         return f"{isoformat}Z"
@@ -108,7 +108,7 @@ def get_uvicorn_log_config() -> dict[str, Any] | str:
     return config
 
 
-def setup():
+def setup() -> None:
     setup_tracing()
     print(f"✓ GCP Cloud Trace initialized for project: {settings.project_id}")
     setup_structured_logging()

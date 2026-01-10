@@ -4,7 +4,8 @@ from sqlalchemy.orm import Session
 
 import sys
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../src'))
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../src"))
 
 from db_models import User
 
@@ -15,8 +16,7 @@ class TestUserEndpoints:
     def test_create_user(self, client: TestClient):
         """Test creating a new user."""
         response = client.post(
-            "/users/",
-            json={"email": "test@example.com", "name": "Test User"}
+            "/users/", json={"email": "test@example.com", "name": "Test User"}
         )
         assert response.status_code == 201
         data = response.json()
@@ -29,14 +29,12 @@ class TestUserEndpoints:
         """Test creating a user with duplicate email fails."""
         # Create first user
         client.post(
-            "/users/",
-            json={"email": "duplicate@example.com", "name": "User One"}
+            "/users/", json={"email": "duplicate@example.com", "name": "User One"}
         )
 
         # Try to create second user with same email
         response = client.post(
-            "/users/",
-            json={"email": "duplicate@example.com", "name": "User Two"}
+            "/users/", json={"email": "duplicate@example.com", "name": "User Two"}
         )
         assert response.status_code == 400
         assert "already registered" in response.json()["detail"]
@@ -44,8 +42,7 @@ class TestUserEndpoints:
     def test_create_user_invalid_email(self, client: TestClient):
         """Test creating a user with invalid email fails."""
         response = client.post(
-            "/users/",
-            json={"email": "not-an-email", "name": "Test User"}
+            "/users/", json={"email": "not-an-email", "name": "Test User"}
         )
         assert response.status_code == 422
 
@@ -53,8 +50,7 @@ class TestUserEndpoints:
         """Test getting a user by ID."""
         # Create a user first
         create_response = client.post(
-            "/users/",
-            json={"email": "getuser@example.com", "name": "Get User"}
+            "/users/", json={"email": "getuser@example.com", "name": "Get User"}
         )
         user_id = create_response.json()["id"]
 
@@ -92,7 +88,7 @@ class TestUserEndpoints:
         for i in range(5):
             client.post(
                 "/users/",
-                json={"email": f"page{i}@example.com", "name": f"Page User {i}"}
+                json={"email": f"page{i}@example.com", "name": f"Page User {i}"},
             )
 
         # Test with limit
@@ -111,8 +107,7 @@ class TestUserEndpoints:
         """Test deleting a user."""
         # Create a user
         create_response = client.post(
-            "/users/",
-            json={"email": "deleteuser@example.com", "name": "Delete User"}
+            "/users/", json={"email": "deleteuser@example.com", "name": "Delete User"}
         )
         user_id = create_response.json()["id"]
 
@@ -165,9 +160,9 @@ class TestUserModel:
         db_session.add(user)
         db_session.commit()
 
-        queried_user = db_session.query(User).filter(
-            User.email == "querytest@example.com"
-        ).first()
+        queried_user = (
+            db_session.query(User).filter(User.email == "querytest@example.com").first()
+        )
 
         assert queried_user is not None
         assert queried_user.email == "querytest@example.com"

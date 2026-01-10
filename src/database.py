@@ -8,8 +8,7 @@ class DatabaseSettings(BaseSettings):
     """Database configuration settings."""
 
     database_url: str = os.getenv(
-        "DATABASE_URL",
-        "postgresql+psycopg://postgres:postgres@localhost:5432/testdb"
+        "DATABASE_URL", "postgresql+psycopg://postgres:postgres@localhost:5432/testdb"
     )
 
 

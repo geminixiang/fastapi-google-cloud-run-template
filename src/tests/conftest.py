@@ -2,32 +2,30 @@ import pytest
 import os
 from typing import Generator
 from testcontainers.postgres import PostgresContainer
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, Engine
 from sqlalchemy.orm import sessionmaker, Session
 from fastapi.testclient import TestClient
-
-import sys
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../src'))
+from typing import Any
 
 from database import Base, get_db
 from main import app
 
 
 @pytest.fixture(scope="session")
-def postgres_container():
+def postgres_container() -> Generator[PostgresContainer, Any, None]:
     """Start PostgreSQL container for testing."""
-    with PostgresContainer("postgres:16-alpine") as postgres:
+    with PostgresContainer("postgres:18-alpine", driver="psycopg") as postgres:
         yield postgres
 
 
 @pytest.fixture(scope="session")
-def database_url(postgres_container):
+def database_url(postgres_container: PostgresContainer) -> str:
     """Get database URL from container."""
     return postgres_container.get_connection_url()
 
 
 @pytest.fixture(scope="session")
-def engine(database_url):
+def engine(database_url: str) -> Generator[Engine, Any, None]:
     """Create database engine."""
     engine = create_engine(database_url)
     Base.metadata.create_all(bind=engine)
@@ -37,7 +35,7 @@ def engine(database_url):
 
 
 @pytest.fixture(scope="function")
-def db_session(engine) -> Generator[Session, None, None]:
+def db_session(engine: Engine) -> Generator[Session, None, None]:
     """Create a new database session for each test."""
     connection = engine.connect()
     transaction = connection.begin()
@@ -52,8 +50,9 @@ def db_session(engine) -> Generator[Session, None, None]:
 
 
 @pytest.fixture(scope="function")
-def client(db_session):
+def client(db_session: Session) -> Generator[TestClient, Any, None]:
     """Create test client with database session override."""
+
     def override_get_db():
         try:
             yield db_session
