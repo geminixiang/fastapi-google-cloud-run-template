@@ -8,6 +8,33 @@ This is a FastAPI production environment template optimized for GCP Cloud Run, f
 - Python 3.14+
 - [uv](https://github.com/astral-sh/uv)
 
+### Project Structure
+
+```bash
+src/
+├── api/
+│   └── routers/
+│       ├── base.py
+│       └── users.py
+├── core/
+│   ├── config.py
+│   ├── exceptions.py
+│   └── logging.py
+├── db/
+│   └── session.py
+├── models/
+│   └── user.py
+├── schemas/
+│   ├── common.py
+│   └── user.py
+├── tests/
+│   ├── conftest.py
+│   ├── test_base_endpoints.py
+│   └── test_users.py
+└── main.py
+```
+
+
 ### GCP Deployment
 - Google Cloud Platform Account
 - [gcloud CLI](https://cloud.google.com/sdk/docs/install)

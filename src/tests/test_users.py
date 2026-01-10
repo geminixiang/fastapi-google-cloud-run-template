@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 
-from db_models import User
+from models.user import User
 
 
 class TestUserModel:

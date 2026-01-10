@@ -1,25 +1,12 @@
 import logging
-import os
 from datetime import datetime
 from typing import Any
 
 import uvicorn
 from opentelemetry.instrumentation.logging import LoggingInstrumentor
-from pydantic_settings import BaseSettings
 from pythonjsonlogger import jsonlogger
 
-
-class Settings(BaseSettings):
-    """Application settings."""
-
-    env: str = os.getenv("ENV", "development")
-    project_id: str = os.getenv("GCP_PROJECT_ID", "")
-    port: int = int(os.getenv("PORT", "8080"))
-
-    gcp_monitor: bool = env == "production" and bool(project_id)
-
-
-settings = Settings()
+from core.config import settings
 
 
 class JsonFormatter(jsonlogger.JsonFormatter):
@@ -84,7 +71,7 @@ def get_uvicorn_log_config() -> dict[str, Any] | str:
     config = uvicorn.config.LOGGING_CONFIG.copy()
 
     json_formatter_config = {
-        "()": "config.JsonFormatter",
+        "()": "core.logging.JsonFormatter",
         "fmt": "%(asctime)s %(levelname)s %(message)s %(otelTraceID)s %(otelSpanID)s %(otelTraceSampled)s",  # noqa: E501
         "rename_fields": {
             "levelname": "severity",
@@ -108,7 +95,7 @@ def get_uvicorn_log_config() -> dict[str, Any] | str:
     return config
 
 
-def setup() -> None:
+def setup_gcp_logging() -> None:
     setup_tracing()
     print(f"✓ GCP Cloud Trace initialized for project: {settings.project_id}")
     setup_structured_logging()

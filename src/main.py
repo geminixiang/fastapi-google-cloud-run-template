@@ -7,20 +7,17 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from uvicorn.config import LOGGING_CONFIG
 
-from config import (
-    get_uvicorn_log_config,
-    settings,
-    setup,
-)
-from exception import CustomException
-from routers import base, users
+from api.routers import base, users
+from core.config import settings
+from core.exceptions import CustomException
+from core.logging import get_uvicorn_log_config, setup_gcp_logging
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, Any]:
     """Manage application lifecycle."""
     if settings.gcp_monitor:
-        setup()
+        setup_gcp_logging()
     yield
 
 

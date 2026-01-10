@@ -1,22 +1,6 @@
 from datetime import datetime
-from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr
-
-
-class HealthResponse(BaseModel):
-    """Health check response model."""
-
-    status: Literal["healthy"]
-
-
-class RootResponse(BaseModel):
-    """Root endpoint response model."""
-
-    message: str
-    status: Literal["healthy"]
-    env: str
-    gcp_monitor: bool
 
 
 class UserCreate(BaseModel):

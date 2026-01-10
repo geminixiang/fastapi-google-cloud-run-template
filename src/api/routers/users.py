@@ -4,9 +4,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from database import get_db
-from db_models import User
-from model import UserCreate, UserResponse
+from db.session import get_db
+from models.user import User
+from schemas.user import UserCreate, UserResponse
 
 router = APIRouter(prefix="/users", tags=["users"])
 logger = logging.getLogger(__name__)
