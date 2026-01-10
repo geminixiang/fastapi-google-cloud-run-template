@@ -13,7 +13,7 @@ from config import (
     settings,
 )
 from exception import CustomException
-from routers import base
+from routers import base, users
 
 
 @asynccontextmanager
@@ -31,6 +31,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 app.include_router(base.router)
+app.include_router(users.router)
 
 
 if settings.gcp_monitor:
